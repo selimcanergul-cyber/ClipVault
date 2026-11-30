@@ -2,7 +2,7 @@
 
 Windows, macOS ve Linux için Electron tabanlı masaüstü pano yöneticisi. Kopyaladığın metin, kod ve bağlantıları geçmişe kaydeder; aranabilir, etiketlenebilir ve favorilenebilir.
 
-<!-- Buraya ekran görüntüsü ekle: ![ClipVault](screenshot.png) -->
+![ClipVault Screenshot](screenshot.png)
 
 > **Durum:** Geliştirme aşamasında (v1.1.2). Aşağıda "Test durumu" bölümüne bak.
 
