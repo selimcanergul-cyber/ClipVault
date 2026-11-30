@@ -1,0 +1,32 @@
+{
+  "name": "clipvault",
+  "version": "1.1.2",
+  "description": "ClipVault – Akıllı pano yöneticisi (masaüstü uygulaması)",
+  "main": "main.js",
+  "author": { "name": "ADIN SOYADIN", "email": "email@ornek.com" },
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.kullaniciadin.clipvault",
+    "productName": "ClipVault",
+    "artifactName": "ClipVault-${version}-${os}-${arch}.${ext}",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "sensitive.js", "classify.js", "clipboard-service.js", "index.html", "app.js", "style.css", "assets/**", "package.json"],
+    "win": { "target": "nsis", "icon": "assets/icon.png" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "mac": { "target": "dmg", "icon": "assets/icon.png", "category": "public.app-category.utilities" },
+    "linux": { "target": "AppImage", "icon": "assets/icon.png", "category": "Utility", "synopsis": "Akıllı pano yöneticisi" }
+  }
+}

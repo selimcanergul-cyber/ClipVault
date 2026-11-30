@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>ClipVault – Akıllı Pano Yöneticisi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand-row">
+    <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>ClipVault</div>
+    <div class="lang-wrap" id="langWrap">
+      <button type="button" class="ghost sm lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Dil seç">Türkçe ▾</button>
+      <div class="lang-menu" id="langMenu" role="listbox" hidden>
+        <button type="button" role="option" data-lang="tr" aria-selected="true">Türkçe</button>
+        <button type="button" role="option" data-lang="en" aria-selected="false">English</button>
+      </div>
+    </div>
+  </div>
+  <nav id="nav" aria-label="Kategoriler"></nav>
+  <div><h2 id="hTags">Etiketler</h2><div id="tags"></div></div>
+  <div>
+    <h2 id="hSet">Ayarlar</h2>
+    <label class="opt"><input type="checkbox" id="sFilter"><span><span id="lFilter">Hassas bilgileri kaydetme</span><small id="sFilterDesc">Parola, API anahtarı, kart no, özel anahtar</small></span></label>
+    <label class="opt"><input type="checkbox" id="sWatch"><span><span id="lWatch">Panoyu otomatik izle</span><small id="sWatchDesc">Bu sekme açıkken, tarayıcı izin verirse</small></span></label>
+  </div>
+  <div class="side-actions">
+    <button class="ghost" id="export">Dışa aktar (JSON)</button>
+    <button class="ghost danger" id="clear">Favoriler dışındakini sil</button>
+    <div class="keys" id="keys"><kbd>Alt</kbd>+<kbd>V</kbd> panodan ekle · <kbd>/</kbd> ara · <kbd>1</kbd>–<kbd>9</kbd> kopyala · <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd> pencereyi aç/gizle</div>
+  </div>
+</aside>
+<main>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Kopyaladıklarında ara…" aria-label="Ara" autocomplete="off">
+    <button class="btn" id="add">Panodan ekle</button>
+  </div>
+  <ul id="list" aria-live="polite"></ul>
+</main>
+</div>
+<div id="toast" role="status"></div>
+<script src="sensitive.js"></script>
+<script src="classify.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
