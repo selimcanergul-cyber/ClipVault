@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; base-uri 'none'; form-action 'none'">
 <title>ClipVault – Akıllı Pano Yöneticisi</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,25 +12,29 @@
 <aside>
   <div class="brand-row">
     <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>ClipVault</div>
-    <div class="lang-wrap" id="langWrap">
-      <button type="button" class="ghost sm lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Dil seç">Türkçe ▾</button>
-      <div class="lang-menu" id="langMenu" role="listbox" hidden>
-        <button type="button" role="option" data-lang="tr" aria-selected="true">Türkçe</button>
-        <button type="button" role="option" data-lang="en" aria-selected="false">English</button>
-      </div>
-    </div>
+    <div id="langSwitch" class="dd dd-right"></div>
   </div>
   <nav id="nav" aria-label="Kategoriler"></nav>
-  <div><h2 id="hTags">Etiketler</h2><div id="tags"></div></div>
   <div>
-    <h2 id="hSet">Ayarlar</h2>
-    <label class="opt"><input type="checkbox" id="sFilter"><span><span id="lFilter">Hassas bilgileri kaydetme</span><small id="sFilterDesc">Parola, API anahtarı, kart no, özel anahtar</small></span></label>
-    <label class="opt"><input type="checkbox" id="sWatch"><span><span id="lWatch">Panoyu otomatik izle</span><small id="sWatchDesc">Bu sekme açıkken, tarayıcı izin verirse</small></span></label>
+    <div class="tags-head"><h2 id="hTags">Etiketler</h2><button class="linkbtn" id="clearTags" hidden>Temizle</button></div>
+    <div id="tagSort" class="dd dd-full"></div>
+    <div id="tags"></div>
+  </div>
+  <div>
+    <h2 id="hSettings">Ayarlar</h2>
+    <label class="opt"><input type="checkbox" id="sFilter"><span><span id="lFilter">Hassas bilgileri kaydetme</span><small id="dFilter">Parola, API anahtarı, kart no, özel anahtar</small></span></label>
+    <label class="opt" id="qpRow"><input type="checkbox" id="sQuick"><span><span id="lQuick">Hızlı yapıştırma (Ctrl+Alt+1–9)</span><small id="qpStatus">Son 9 kaydı her uygulamada yapıştırır</small><small id="dQuickWarn">Bazı klavyelerde AltGr (=Ctrl+Alt) ile yazılan karakterleri engelleyebilir (ör. Türkçe Q'da AltGr+7/8/9). Sorun olursa kapat.</small></span></label>
+    <label class="opt" id="imgRow"><input type="checkbox" id="sImages"><span><span id="lImages">Görselleri kaydet</span><small id="dImages">Ekran görüntüsü ve kopyalanan resimler. Yalnızca bu bilgisayarda saklanır, şifrelenmez.</small></span></label>
+    <label class="opt"><input type="checkbox" id="sWatch"><span><span id="lWatch">Panoyu otomatik izle</span><small id="dWatch">Bu sekme açıkken, tarayıcı izin verirse</small></span></label>
+    <label class="opt" id="autoStartRow" hidden><input type="checkbox" id="sAutoStart"><span><span id="lAutoStart">Windows başlangıcında otomatik başlat</span><small id="dAutoStart">Bilgisayar açılınca sistem tepsisinde gizli başlar</small></span></label>
+    <label class="opt" id="winHotkeyRow" hidden><input type="checkbox" id="sWinHotkey"><span><span id="lWinHotkey">Kapalıyken Ctrl+Alt+V ile başlat</span><small id="dWinHotkey">Windows Başlat Menüsü kısayolu (.lnk) kullanır</small></span></label>
+    <div class="opt" id="winOnlyNote" hidden><small id="dWinOnlyNote">Kapalıyken Ctrl+Alt+V ile başlatma yalnızca Windows'ta desteklenir.</small></div>
   </div>
   <div class="side-actions">
     <button class="ghost" id="export">Dışa aktar (JSON)</button>
     <button class="ghost danger" id="clear">Favoriler dışındakini sil</button>
-    <div class="keys" id="keys"><kbd>Alt</kbd>+<kbd>V</kbd> panodan ekle · <kbd>/</kbd> ara · <kbd>1</kbd>–<kbd>9</kbd> kopyala · <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd> pencereyi aç/gizle</div>
+    <button class="ghost danger" id="quit" hidden>Uygulamadan çık</button>
+    <div class="keys" id="keysHint"><kbd>Alt</kbd>+<kbd>V</kbd> panodan ekle · <kbd>/</kbd> ara · <kbd>1</kbd>–<kbd>9</kbd> kopyala · <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd> pencereyi aç/gizle · <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>9</kbd> her yerde yapıştır</div>
   </div>
 </aside>
 <main>
@@ -38,12 +42,21 @@
     <input id="q" type="search" placeholder="Kopyaladıklarında ara…" aria-label="Ara" autocomplete="off">
     <button class="btn" id="add">Panodan ekle</button>
   </div>
+  <div id="activeTags" class="active-tags" aria-label="Seçili etiketler" hidden></div>
   <ul id="list" aria-live="polite"></ul>
 </main>
 </div>
+<div id="viewer" class="viewer" role="dialog" aria-modal="true" hidden>
+  <div class="viewer-box">
+    <button id="viewerClose" class="ghost viewer-x" type="button">✕</button>
+    <img id="viewerImg" alt="">
+    <dl id="viewerInfo" class="viewer-info"></dl>
+    <div class="viewer-actions"><button id="viewerCopy" class="btn" type="button"></button></div>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 <script src="sensitive.js"></script>
-<script src="classify.js"></script>
+<script src="history.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

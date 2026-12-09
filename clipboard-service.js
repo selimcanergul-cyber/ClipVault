@@ -7,9 +7,9 @@
    Bu modül dönen değeri her zaman `await` eder ve string olduğunu doğrular. */
 "use strict";
 
-function createClipboardService({ clipboard, Sensitive, send, maxLen = 100000, pollMs = 700,
+function createClipboardService({ clipboard, Sensitive, send, images = null, maxLen = 100000, pollMs = 700,
                                    setIntervalFn = setInterval, clearIntervalFn = clearInterval }) {
-  const cfg = { watch: false, filter: true };
+  const cfg = { watch: false, filter: true, images: true };
   let last = "", timer = null, starting = false, polling = false;
 
   // Her koşulda string döndürür. Boş pano, hata veya string olmayan değer "" olur.
@@ -46,7 +46,9 @@ function createClipboardService({ clipboard, Sensitive, send, maxLen = 100000, p
     polling = true;
     try {
       const t = await readText();
-      if (!t || t === last) return;
+      if (!t) { await pollImage(); return; } // Panoda metin yok: görsel olabilir
+      if (images) images.resetSeen(); // Metin varken görsel "görülmedi" sayılır (aynı görsel sonra tekrar kopyalanabilsin)
+      if (t === last) return;
       last = t;
       const r = await inspect(t);
       if (!cfg.watch) return; // Okuma sürerken izleme kapatıldıysa hiçbir şey gönderme
@@ -56,6 +58,17 @@ function createClipboardService({ clipboard, Sensitive, send, maxLen = 100000, p
     } catch (e) {
       console.error("ClipVault: pano izleme hatası:", e);
     } finally { polling = false; }
+  }
+
+  // Görsel izleme: yalnızca panoda metin yokken çalışır; metin davranışı değişmedi.
+  async function pollImage() {
+    if (!images || !cfg.images) return;
+    const r = await images.check();
+    if (r.status === "none" || r.status === "throttled" || r.status === "busy") return;
+    last = ""; // Pano artık görsel tutuyor: aynı metin sonra tekrar kopyalanırsa yeniden algılansın
+    if (!cfg.watch) return;
+    if (r.status === "new" || r.status === "duplicate") send("clip-image", r.meta);
+    else if (r.status === "skipped") send("clip-image-skipped", r.reason);
   }
 
   async function startWatch() {
@@ -71,6 +84,8 @@ function createClipboardService({ clipboard, Sensitive, send, maxLen = 100000, p
   }
   function applySettings(s) {
     if (!s || typeof s.watch !== "boolean" || typeof s.filter !== "boolean") return false;
+    if (s.images !== undefined && typeof s.images !== "boolean") return false;
+    if (typeof s.images === "boolean") cfg.images = s.images;
     cfg.filter = s.filter;
     cfg.watch = s.watch;
     if (cfg.watch) startWatch().catch((e) => console.error("ClipVault:", e)); else stopWatch();
@@ -78,6 +93,12 @@ function createClipboardService({ clipboard, Sensitive, send, maxLen = 100000, p
   }
   async function capture() {
     const t = await readText();
+    if (!t && images && cfg.images) { // Elle ekleme: metin yoksa görsele bak
+      const r = await images.check({ force: true });
+      if (r.status === "new" || r.status === "duplicate" || r.status === "same") { last = ""; return { status: "image", meta: r.meta }; }
+      if (r.status === "skipped") { last = ""; return { status: "image_skipped", reason: r.reason }; }
+      if (r.status === "error") return { status: "error" };
+    }
     last = t;
     return inspect(t);
   }
