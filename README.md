@@ -1,57 +1,77 @@
 # 📋 ClipVault – Smart Clipboard Manager
 
-**ClipVault** is an Electron-based desktop clipboard manager for Windows, macOS, and Linux. It automatically stores copied text, code, links, and images, allowing you to search, organize, tag, and favorite clipboard history.
+ClipVault is an Electron-based desktop clipboard manager for Windows, macOS, and Linux. It stores copied text, code, links, and images, making clipboard history searchable, organized, and easy to access.
 
-> **Current Version:** 1.4.0  
-> **Status:** Active development
+<p align="center">
+  <strong>Version 1.4.0</strong> · Open Source · MIT License
+</p>
+
+## 📥 Download
+
+### Windows
+
+[**⬇ Download ClipVault v1.4.0 for Windows (64-bit)**](https://github.com/selimcanergul-cyber/ClipVault/releases/download/v1.4.0/ClipVault-1.4.0-win-x64.exe)
+
+### macOS
+
+Coming soon.
+
+### Linux
+
+Coming soon.
+
+For other releases, visit the [GitHub Releases](https://github.com/selimcanergul-cyber/ClipVault/releases) page.
+
+---
 
 ## ✨ Features
 
-- **Clipboard Monitoring:** Automatically saves clipboard content in the background when enabled.
-- **Clipboard History:** Keeps a searchable history of copied content.
-- **Smart Classification:** Automatically classifies entries as text, code, or links.
-- **Tags & Favorites:** Organize important clipboard entries.
-- **Smart Duplicate Detection:** Re-copying existing content moves the existing entry to the top instead of creating a duplicate. Existing tags, favorites, and metadata are preserved.
-- **Image Clipboard Support:** Detects and stores copied images with thumbnails and previews.
-- **Quick Paste:** Use `Ctrl + Alt + 1–9` to paste recent clipboard entries.
-- **Global Shortcut:** Use `Ctrl + Alt + V` to show or hide the application on Windows and Linux. macOS uses `Cmd + Alt + V`.
-- **Sensitive Data Detection:** Uses heuristic detection to prevent many types of sensitive text from being saved.
-- **Themes:** Supports light and dark themes.
-- **JSON Export:** Export clipboard history as JSON.
-- **System Tray:** The application can continue running in the system tray when its window is closed.
+- **Clipboard Monitoring:** Automatically monitors and saves clipboard content.
+- **Clipboard History:** Keeps a searchable history of copied items.
+- **Smart Classification:** Identifies text, code, and links.
+- **Tags:** Organize clipboard entries with custom tags.
+- **Favorites:** Mark important entries for quick access.
+- **Smart Duplicate Detection:** Re-copying existing content moves the existing entry to the top instead of creating a duplicate.
+- **Image Clipboard Support:** Detects and stores copied images.
+- **Image Preview:** View stored images with thumbnails and previews.
+- **Quick Paste:** Paste recent clipboard entries using keyboard shortcuts.
+- **Sensitive Data Detection:** Uses heuristic patterns to identify potentially sensitive text.
+- **System Tray:** Keep ClipVault running in the background.
+- **Global Shortcut:** Quickly show or hide the application.
 
 ## 🖼️ Image Clipboard Support
 
-ClipVault can detect copied image data and store images in the clipboard history.
+ClipVault supports clipboard images in PNG, JPEG, and WEBP formats.
 
-- Supports PNG, JPEG, and WEBP image data.
-- Displays image thumbnails in a dedicated Images category.
-- Provides an enlarged image preview.
-- Allows images to be copied back to the clipboard.
-- Supports image tagging, favorites, searching, filtering, and deletion.
+- Automatically detects copied image data.
+- Stores images locally.
+- Displays image thumbnails.
+- Supports image previews.
+- Allows copying stored images back to the clipboard.
+- Supports image tags, favorites, and deletion.
 - Uses SHA-256 hashes to detect identical image data.
 
 **Limitations:**
-- Copying an image file directly from File Explorer or Finder is not detected as image data.
-- Visually similar images with different underlying bytes are treated as separate images.
-- Image clipboard content is not covered by the sensitive text detection system.
-- Images are stored locally and are not encrypted.
+- Copying image files directly from File Explorer or Finder is not the same as copying image data.
+- Visually similar images with different file data are treated as separate images.
+- Image data is not covered by the sensitive text detection system.
+- Stored images are not encrypted.
 
 ## 🔁 Smart Duplicate Detection
 
-When previously saved text is copied again, ClipVault moves the existing entry to the top instead of creating a new one.
+ClipVault avoids creating unnecessary duplicate clipboard entries.
 
-- Preserves the original entry ID.
-- Keeps existing tags and favorite status.
-- Updates the last-copied timestamp.
-- Maintains the correct Quick Paste order.
-- Normalizes certain invisible differences, such as line endings and trailing whitespace.
+When previously saved content is copied again:
 
-Meaningful differences such as indentation, internal spaces, and letter case are preserved.
+- The existing entry moves to the top.
+- Its original ID is preserved.
+- Existing tags and favorite status remain unchanged.
+- The last-copied timestamp is updated.
+- The Quick Paste order is updated accordingly.
 
 ## ⚡ Quick Paste
 
-Quick Paste lets you access recent clipboard entries using global keyboard shortcuts.
+Quick Paste allows you to access recent clipboard entries using keyboard shortcuts.
 
 | Shortcut | Action |
 |---|---|
@@ -59,65 +79,63 @@ Quick Paste lets you access recent clipboard entries using global keyboard short
 | `Ctrl + Alt + 2` | Paste the second newest entry |
 | `Ctrl + Alt + 3–9` | Paste the corresponding entry |
 
-- Works independently of the current search and category filter.
-- Writes the selected content to the clipboard and attempts to paste it into the active application.
-- If automatic pasting fails, the content remains in the clipboard and can be pasted manually with `Ctrl + V`.
-- Quick Paste can be disabled from the application sidebar.
-- Image entries are not included in Quick Paste.
+Quick Paste uses the most recent saved entries regardless of the current search or category filter.
 
-**Platform limitations:**
-- Windows uses PowerShell to send the paste shortcut. It may not work with elevated applications.
-- macOS requires Accessibility permission for ClipVault.
-- Linux requires `xdotool`; Wayland environments may have limitations.
-- On Windows, `Ctrl + Alt` can conflict with AltGr keyboard combinations.
+**Platform notes:**
+- Windows uses PowerShell to simulate the paste shortcut.
+- macOS requires Accessibility permissions.
+- Linux requires `xdotool` and may have limitations under Wayland.
+- If automatic pasting fails, the content remains in the clipboard for manual pasting.
 
-## ⌨️ Global Shortcut & Startup
+## ⌨️ Keyboard Shortcuts
 
-- `Ctrl + Alt + V` is the main Windows shortcut for showing or hiding ClipVault.
-- Windows-specific shortcut integration uses a `.lnk` shortcut.
-- The application includes an optional Windows startup setting.
-- Startup behavior and shortcut integration are covered by automated tests.
+| Shortcut | Action |
+|---|---|
+| `Ctrl + Alt + V` | Show or hide ClipVault on Windows |
+| `Cmd + Alt + V` | Show or hide ClipVault on macOS |
+| `Ctrl + Alt + 1–9` | Quick Paste |
 
-Actual global shortcut behavior may depend on operating system settings and conflicts with other applications.
+Windows also includes shortcut integration for launching the application when it is not running.
+
+Shortcut behavior may depend on operating system settings and conflicts with other applications.
 
 ## 🔒 Security & Privacy
 
 - Clipboard data is stored locally.
-- The application does not intentionally send clipboard data to external servers.
-- Sensitive text detection uses heuristic patterns for items such as tokens, API keys, passwords, IBANs, and other sensitive-looking values.
-- Sensitive detection is not perfect and may produce false positives or miss some values.
-- Clipboard history and image files are not encrypted.
-- Avoid relying on ClipVault as a secure password manager.
+- ClipVault does not intentionally send clipboard data to external servers.
+- Sensitive content detection uses heuristic patterns.
+- Detection may produce false positives or miss sensitive information.
+- Clipboard history and stored images are not encrypted.
+
+**Important:** ClipVault is not a password manager or a secure storage solution. Avoid relying on it to protect confidential information.
 
 ## 🚀 Getting Started
 
 ### Requirements
 
-- [Node.js](https://nodejs.org/) LTS
+- Node.js (LTS recommended)
 - npm
 
-### Installation
-
-Clone the repository:
+### Clone the Repository
 
 ```bash
 git clone https://github.com/selimcanergul-cyber/ClipVault.git
 cd ClipVault
 ```
 
-Install dependencies:
+### Install Dependencies
 
 ```bash
 npm install
 ```
 
-Start the application:
+### Start the Application
 
 ```bash
 npm start
 ```
 
-Run automated tests:
+### Run Tests
 
 ```bash
 npm test
@@ -125,60 +143,53 @@ npm test
 
 ## 📦 Building
 
-ClipVault uses Electron Builder.
+ClipVault uses Electron Builder to package the application.
+
+### Windows
 
 ```bash
 npm run dist:win
+```
+
+### macOS
+
+```bash
 npm run dist:mac
+```
+
+### Linux
+
+```bash
 npm run dist:linux
 ```
 
-| Platform | Package |
+| Platform | Package format |
 |---|---|
-| Windows | `.exe` (NSIS) |
-| macOS | `.dmg` |
-| Linux | `.AppImage` |
+| Windows | NSIS Installer (`.exe`) |
+| macOS | Disk Image (`.dmg`) |
+| Linux | AppImage (`.AppImage`) |
 
-Build each platform in its appropriate environment where possible.
+Builds should be performed and tested in their appropriate operating system environments.
 
-**Windows v1.4.0:** The Windows 64-bit installer was successfully built using Electron Builder.
+**Current build status:** Windows 64-bit installer for v1.4.0 has been successfully generated. macOS and Linux releases are not yet available.
 
-The application is currently unsigned. Windows SmartScreen and macOS Gatekeeper may display security warnings.
+## 🧪 Automated Tests
 
-## 🧪 Test Status
-
-**Latest automated test run: 206 tests passed, 0 failed.**
+**Latest test result: 206 passed, 0 failed.**
 
 The automated test suite covers:
 
-- Clipboard classification and history management.
-- Duplicate detection and entry ordering.
-- Image metadata, storage, and clipboard handling.
-- Quick Paste behavior and error handling.
+- Clipboard classification.
+- Clipboard history management.
+- Duplicate detection.
+- Image capture and storage.
+- Image metadata.
+- Quick Paste behavior.
 - Sensitive data detection.
-- Windows shortcut and startup-related logic.
+- Windows startup and shortcut logic.
 - Platform-specific code isolation.
 
-Automated tests do not replace testing the complete application in a real desktop environment. Actual global shortcuts, clipboard interactions, and platform-specific behavior should be verified on each operating system.
-
-## 🏗️ Project Structure
-
-```text
-main.js                 Main Electron process
-preload.js              Secure renderer bridge
-app.js                  Renderer application logic
-index.html              Application interface
-style.css               Application styles
-clipboard-service.js    Clipboard monitoring and filtering
-history.js              Clipboard history and duplicate detection
-quick-paste.js          Quick Paste functionality
-image-capture.js        Image clipboard handling
-image-info.js           Image metadata detection
-image-store.js          Image file storage
-sensitive.js            Sensitive data detection
-test/                   Automated tests
-assets/                 Application icons and assets
-```
+Automated tests do not replace real-world testing of the complete application on each operating system.
 
 ## 🛠️ Technologies
 
@@ -192,13 +203,14 @@ assets/                 Application icons and assets
 
 ## 🗺️ Roadmap
 
-- [ ] Encrypted local storage
-- [ ] Perceptual image hashing for similar image detection
-- [ ] Clipboard file support
-- [ ] Image Quick Paste
-- [ ] Automatic cleanup based on entry age
-- [ ] Code signing
-- [ ] Automated multi-platform builds with GitHub Actions
+- [ ] Encrypted local storage.
+- [ ] Perceptual image hashing.
+- [ ] Clipboard file support.
+- [ ] Image Quick Paste.
+- [ ] Automatic history cleanup.
+- [ ] Code signing.
+- [ ] Automated multi-platform builds with GitHub Actions.
+- [ ] macOS and Linux releases.
 
 ## 📄 License
 
@@ -206,4 +218,6 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ---
 
-**Developed by [Selim Can Ergül](https://github.com/selimcanergul-cyber)**
+<p align="center">
+  Developed by <a href="https://github.com/selimcanergul-cyber">Selim Can Ergül</a>
+</p>
