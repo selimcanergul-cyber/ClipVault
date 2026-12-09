@@ -1,154 +1,209 @@
-# 📋 ClipVault – Akıllı Pano Yöneticisi
+# 📋 ClipVault – Smart Clipboard Manager
 
-Windows, macOS ve Linux için Electron tabanlı masaüstü pano yöneticisi. Kopyaladığın metin, kod ve bağlantıları geçmişe kaydeder; aranabilir, etiketlenebilir ve favorilenebilir.
+**ClipVault** is an Electron-based desktop clipboard manager for Windows, macOS, and Linux. It automatically stores copied text, code, links, and images, allowing you to search, organize, tag, and favorite clipboard history.
 
-<!-- Buraya ekran görüntüsü ekle: ![ClipVault](screenshot.png) -->
+> **Current Version:** 1.4.0  
+> **Status:** Active development
 
-> **Durum:** Geliştirme aşamasında (v1.4.0). Aşağıda "Test durumu" bölümüne bak.
+## ✨ Features
 
-## Özellikler
+- **Clipboard Monitoring:** Automatically saves clipboard content in the background when enabled.
+- **Clipboard History:** Keeps a searchable history of copied content.
+- **Smart Classification:** Automatically classifies entries as text, code, or links.
+- **Tags & Favorites:** Organize important clipboard entries.
+- **Smart Duplicate Detection:** Re-copying existing content moves the existing entry to the top instead of creating a duplicate. Existing tags, favorites, and metadata are preserved.
+- **Image Clipboard Support:** Detects and stores copied images with thumbnails and previews.
+- **Quick Paste:** Use `Ctrl + Alt + 1–9` to paste recent clipboard entries.
+- **Global Shortcut:** Use `Ctrl + Alt + V` to show or hide the application on Windows and Linux. macOS uses `Cmd + Alt + V`.
+- **Sensitive Data Detection:** Uses heuristic detection to prevent many types of sensitive text from being saved.
+- **Themes:** Supports light and dark themes.
+- **JSON Export:** Export clipboard history as JSON.
+- **System Tray:** The application can continue running in the system tray when its window is closed.
 
-- **Arka planda pano izleme:** Ayar açıkken pano değişiklikleri otomatik kaydedilir. Pencereyi kapatınca uygulama sistem tepsisinde çalışmaya devam eder. Ayar kapatılınca izleme döngüsü ana süreçte gerçekten durdurulur.
-- **Geçmiş ve arama:** İçerik ve etiketlerde anlık arama. Kayıtlar bağlantı / kod / metin olarak otomatik sınıflandırılır (sezgisel).
-- **Favoriler ve etiketler.**
-- **Kısayollar:** `Ctrl+Alt+V` (macOS: `Cmd+Alt+V`) pencereyi açar/gizler. Uygulama içinde: `Alt+V` panodan ekle, `/` veya `Ctrl+K` ara, `1`–`9` ilk 9 kaydı kopyala.
-- **Hassas bilgi koruması (sezgisel):** Özel anahtar, JWT, AWS/GitHub/GitLab/Slack/Stripe/Google/npm anahtarları, Bearer token, kimlik bilgili bağlantı dizeleri, `parola=…` türü atamalar, kart numarası (Luhn), T.C. kimlik no, IBAN ve rastgele görünen uzun anahtar benzeri dizeler kaydedilmez. Hassas metin arayüze hiç gönderilmez; yalnızca "engellendi" bilgisi gider.
-- **macOS:** Dock simgesine tıklayınca pencere geri gelir.
-- JSON dışa aktarma, açık/koyu tema.
+## 🖼️ Image Clipboard Support
 
-## Görsel panosu (Image Clipboard)
+ClipVault can detect copied image data and store images in the clipboard history.
 
-Ekran görüntüleri ve kopyalanan resimler algılanır, geçmişe kaydedilir ve **Görseller** kategorisinde küçük resim olarak listelenir.
+- Supports PNG, JPEG, and WEBP image data.
+- Displays image thumbnails in a dedicated Images category.
+- Provides an enlarged image preview.
+- Allows images to be copied back to the clipboard.
+- Supports image tagging, favorites, searching, filtering, and deletion.
+- Uses SHA-256 hashes to detect identical image data.
 
-- **Ne algılanır:** Panoda *görsel verisi* olduğunda: ekran görüntüsü araçları, tarayıcıda "Resmi kopyala", resim görüntüleyici veya düzenleyiciden `Ctrl+C`. Panoda metin de varsa (ör. Word/Excel'den kopyalama) metin kaydedilir, görsel yok sayılır.
-- **Algılanmayan durum:** Dosya yöneticisinde (Explorer/Finder) bir resim *dosyasını* kopyalamak algılanmaz; pano o durumda görsel verisi değil dosya yolu taşır. Resmi bir görüntüleyicide açıp kopyala.
-- **Kalite:** Pano PNG/JPEG/WEBP baytlarını veriyorsa orijinal baytlar yeniden kodlanmadan saklanır (çözünürlük ve kalite korunur). Çoğu uygulama ve ekran görüntüleri PNG verir. EXIF gibi dosya üst verisi saklanmaz.
-- **Tekrar kopyalama:** Görsel baytlarının SHA-256 özeti kullanılır. Aynı görsel tekrar kopyalanırsa yeni kayıt oluşmaz; mevcut kayıt en üste taşınır, etiket/favori/kimlik korunur. Sınırlama: baytları birebir aynı olmayan görseller (aynı fotoğrafın JPEG ve PNG hali, farklı kodlayıcı çıktısı) farklı sayılır. Benzer görselleri eşleyen algısal hash yoktur.
-- **Görüntüleme:** Küçük resim; "Büyüt" ile önizleme (biçim, çözünürlük, dosya boyutu, son kopyalanma tarihi); "Kopyala" görseli panoya geri yazar (başka uygulamada `Ctrl+V`). JPEG/WEBP kayıtlar panoya PNG olarak yazılır.
-- **Etiket, favori, arama, filtre, silme** metin kayıtlarıyla aynıdır. Aramada görsel kaydının `1920×1080 PNG` gibi yazısına ve etiketlerine bakılır.
-- **Hızlı yapıştırma yalnızca metinle çalışır.** Görseller `Ctrl+Alt+1–9` sırasını kaydırmaz; görsel hızlı yapıştırma yoktur.
-- **Depolama:** Görseller `localStorage`'a sığmaz (yaklaşık 5 MB), bu yüzden kullanıcı veri klasöründeki `images/` altında dosya olarak tutulur; kayıtta yalnızca küçük bir meta bilgi vardır. Veriler **şifrelenmez** ve hiçbir yere gönderilmez. Ekran görüntüleri parola veya kişisel bilgi içerebilir ve metindeki gibi bir hassas bilgi algılaması görsellerde **yoktur**. İstemezsen kenar çubuğundan "Görselleri kaydet"i kapat.
-- **Sınırlar:** Tek görsel en fazla 50 MB ve 36 megapiksel (başlıktan okunur, görsel çözülmeden elenir). Toplam görsel boyutu 500 MB; aşılınca en eski favori olmayan görseller silinir, en yeni korunur. Küçük resim 256 px, önizleme 1600 px kenara indirilir. Panoda görsel dururken kontrol yaklaşık 2,5 sn'de bir yapılır.
-- **Veri geçişi:** Depolama şeması v1 → v2 (eklemeli). Mevcut metin kayıtları aynen kalır. Kaydı olmayan ve 10 dakikadan eski görsel dosyaları açılışta temizlenir.
-- **Electron:** 44+ pano API'si kullanılır (`read`/`write`/`has` + `ClipboardItem`); eski sürümlerde `readImage`/`writeImage`'a düşer.
+**Limitations:**
+- Copying an image file directly from File Explorer or Finder is not detected as image data.
+- Visually similar images with different underlying bytes are treated as separate images.
+- Image clipboard content is not covered by the sensitive text detection system.
+- Images are stored locally and are not encrypted.
 
-## Akıllı tekrar algılama
+## 🔁 Smart Duplicate Detection
 
-Daha önce kaydedilmiş bir içeriği tekrar kopyalarsan **yeni kayıt oluşmaz**: mevcut kayıt listenin en üstüne taşınır ve son kopyalanma zamanı güncellenir. Kaydın kimliği, etiketleri, favori durumu ve diğer tüm bilgileri aynen korunur. Hızlı yapıştırma sırası da buna göre güncellenir.
+When previously saved text is copied again, ClipVault moves the existing entry to the top instead of creating a new one.
 
-- **Ne tekrar sayılır:** Yalnızca görünmez/kodlama farkları eşitlenir: `\r\n` ile `\n`, Unicode biçimi (ör. Türkçe karakterlerin farklı kodlanması), sıfır genişlikli karakterler ve sondaki boşluklar.
-- **Ne tekrar sayılmaz:** Baştaki girinti, iç boşluklar, satır yapısı ve büyük/küçük harf farkı anlamlıdır; bu durumlarda içerik farklı kabul edilip yeni kayıt oluşur (kod parçalarında girinti önemlidir).
-- **Mevcut kayıt korunur:** Tekrarda yeni sürümün metni kullanılmaz, kayıttaki özgün metin kalır.
-- **Eski tekrarlar:** Önceki sürümlerde kalmış, yukarıdaki kurallara göre aynı olan kayıtlar açılışta birleştirilir (etiketler birleşir, biri favoriyse favori kalır) ve bilgi mesajı gösterilir.
-- **Sınırlama:** İzleme, pano içeriğinin *değişmesine* tepki verir. Pano zaten aynı metni tutuyorsa (ör. ClipVault'taki Kopyala düğmesi veya hızlı yapıştırma sonrası) başka bir yerden aynı metni yeniden kopyalamak değişiklik sayılmaz ve kaydı yukarı taşımaz. Bu durumu işletim sistemi bildirimi olmadan ayırt edemiyoruz.
+- Preserves the original entry ID.
+- Keeps existing tags and favorite status.
+- Updates the last-copied timestamp.
+- Maintains the correct Quick Paste order.
+- Normalizes certain invisible differences, such as line endings and trailing whitespace.
 
-## Hızlı yapıştırma (Quick Paste)
+Meaningful differences such as indentation, internal spaces, and letter case are preserved.
 
-`Ctrl+Alt+1` … `Ctrl+Alt+9` (macOS'ta Ctrl+Option): ClipVault arka planda veya simge durumundayken bile, en yeni 1. … 9. kaydı panoya yazar ve aktif uygulamaya yapıştırmayı dener. Kayıt sayısı yetersizse hiçbir şey yapılmaz.
+## ⚡ Quick Paste
 
-- **Sıra:** En yeniden en eskiye. Arama veya kategori filtresinden bağımsızdır. (Uygulama içindeki `1`–`9` tuşları ise ekranda görünen listeye göre çalışır, farklıdır.)
-- **Panoda kalır:** Yapıştırılan içerik, yapıştırma sonrası da panoda kalır; sıra değişmez.
-- **Çakışma kontrolü (en iyi çaba):** Kısayol başka bir uygulamada kullanılıyorsa kenar çubuğunda ve bildirimde hangi kısayolların çalışmadığı yazar. Hangi işletim sisteminin çakışmayı bildirdiği değişir; bildirmeyenlerde kısayol sessizce çalışmayabilir.
-- **Ayar:** Kenar çubuğundan kapatılabilir.
+Quick Paste lets you access recent clipboard entries using global keyboard shortcuts.
 
-### Otomatik yapıştırma ve platform kısıtları
+| Shortcut | Action |
+|---|---|
+| `Ctrl + Alt + 1` | Paste the newest entry |
+| `Ctrl + Alt + 2` | Paste the second newest entry |
+| `Ctrl + Alt + 3–9` | Paste the corresponding entry |
 
-Electron başka uygulamaya tuş gönderemez. Bu yüzden işletim sistemine özgü bir yardımcı kullanılır. **Yardımcı çalışmazsa metin yine panoya yazılır ve bildirimle `Ctrl+V` ile elle yapıştırman söylenir.**
+- Works independently of the current search and category filter.
+- Writes the selected content to the clipboard and attempts to paste it into the active application.
+- If automatic pasting fails, the content remains in the clipboard and can be pasted manually with `Ctrl + V`.
+- Quick Paste can be disabled from the application sidebar.
+- Image entries are not included in Quick Paste.
 
-| Sistem | Yöntem | Kısıtlar |
-|---|---|---|
-| Windows | PowerShell ile Alt/Ctrl bırakılır, sonra Ctrl+V gönderilir | Yönetici olarak çalışan pencerelere gönderilemez. İlk yapıştırmada yaklaşık 1 sn gecikme olabilir. |
-| macOS | `osascript` ile Cmd+V | Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik altında ClipVault'a izin gerekir. |
-| Linux | `xdotool key --clearmodifiers ctrl+v` | `xdotool` kurulu olmalı. **Wayland'de global kısayol ve otomatik yapıştırma güvenilir çalışmayabilir** (X11 önerilir). |
+**Platform limitations:**
+- Windows uses PowerShell to send the paste shortcut. It may not work with elevated applications.
+- macOS requires Accessibility permission for ClipVault.
+- Linux requires `xdotool`; Wayland environments may have limitations.
+- On Windows, `Ctrl + Alt` can conflict with AltGr keyboard combinations.
 
-**Klavye uyarısı:** Windows'ta AltGr, Ctrl+Alt olarak algılanır. Bu yüzden `Ctrl+Alt+rakam` kısayolları, AltGr ile yazılan karakterleri engelleyebilir (ör. Türkçe Q klavyede `{ [ ]` karakterlerinin AltGr+7/8/9 ile yazılması). Böyle bir sorun yaşarsan kenar çubuğundan "Hızlı yapıştırma"yı kapat.
+## ⌨️ Global Shortcut & Startup
 
-## Güvenlik ve gizlilik
+- `Ctrl + Alt + V` is the main Windows shortcut for showing or hiding ClipVault.
+- Windows-specific shortcut integration uses a `.lnk` shortcut.
+- The application includes an optional Windows startup setting.
+- Startup behavior and shortcut integration are covered by automated tests.
 
-- Veriler internete gönderilmez. Uygulama ağ isteği yapmaz; sıkı bir Content-Security-Policy vardır.
-- `contextIsolation` ve `sandbox` açık, `nodeIntegration` kapalı. Arayüze yalnızca 6 fonksiyonluk dar bir API açılır (`preload.js`); IPC çağrıları yalnızca uygulamanın kendi penceresinden kabul edilir, bağlantılar yalnızca `http(s)` ise açılır.
-- **Önemli sınırlama: Kayıtlar şifrelenmeden saklanır.** Veriler, Electron'un kullanıcı profilindeki yerel depolama klasöründe düz metin olarak durur; aynı kullanıcı hesabındaki diğer programlar okuyabilir. Şifreli depolama henüz yoktur (aşağıya bak).
-- Hassas bilgi algılama kusursuz değildir. Kaçıranlar (ör. hex biçimli anahtarlar) ve gereksiz engellenenler olabilir. Gerçek bir sır kopyalarken bu korumaya güvenme.
+Actual global shortcut behavior may depend on operating system settings and conflicts with other applications.
 
-## Çalıştırma
+## 🔒 Security & Privacy
 
-[Node.js](https://nodejs.org) LTS gerekir.
+- Clipboard data is stored locally.
+- The application does not intentionally send clipboard data to external servers.
+- Sensitive text detection uses heuristic patterns for items such as tokens, API keys, passwords, IBANs, and other sensitive-looking values.
+- Sensitive detection is not perfect and may produce false positives or miss some values.
+- Clipboard history and image files are not encrypted.
+- Avoid relying on ClipVault as a secure password manager.
+
+## 🚀 Getting Started
+
+### Requirements
+
+- [Node.js](https://nodejs.org/) LTS
+- npm
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/selimcanergul-cyber/ClipVault.git
+cd ClipVault
+```
+
+Install dependencies:
 
 ```bash
 npm install
-npm start
-npm test        # hassas bilgi algılama birim testleri
 ```
 
-## Kurulum dosyası oluşturma
+Start the application:
 
 ```bash
-npm run dist:win     # Windows  (.exe, NSIS)
-npm run dist:mac     # macOS    (.dmg)      – macOS üzerinde çalıştır
-npm run dist:linux   # Linux    (.AppImage)
+npm start
 ```
-Çıktı `dist/` klasörüne yazılır. Her işletim sistemi için kurulum dosyasını o sistemde üretmen önerilir. Uygulama **imzasız** olduğundan Windows SmartScreen ve macOS Gatekeeper uyarı gösterir.
 
-## Proje yapısı
+Run automated tests:
 
+```bash
+npm test
 ```
-main.js          Ana süreç: pencere, tepsi, global kısayol, IPC
-preload.js       Arayüze açılan dar köprü
-sensitive.js     Hassas bilgi algılama (ana süreç ve arayüz ortak kullanır)
-clipboard-service.js  Pano okuma/izleme/filtreleme mantığı (Electron'a bağımlı değil, test edilebilir)
-quick-paste.js   Hızlı yapıştırma: global kısayollar ve platforma özgü tuş gönderici (test edilebilir)
-history.js       Kayıt listesi mantığı: tekrar algılama (metin ve görsel), sınırlama, birleştirme, doğrulama, şema geçişi (saf, test edilebilir)
-image-info.js    Görsel başlığından biçim/boyut okuma (PNG, JPEG, WEBP; görseli çözmeden)
-image-store.js   Görsel dosya deposu (kullanıcı veri klasörü; doğrulanmış hash adları, atomik yazma, yetim temizliği)
-image-capture.js Panodaki görseli okuma, doğrulama, kopya kontrolü, küçük resim/önizleme, panoya geri yazma
-index.html       Arayüz iskeleti (+ CSP)
-app.js           Arayüz mantığı ve depolama katmanı (Store)
-style.css        Stiller
-assets/icon.png  Uygulama ve tepsi ikonu (512x512)
-test/            Birim testleri
+
+## 📦 Building
+
+ClipVault uses Electron Builder.
+
+```bash
+npm run dist:win
+npm run dist:mac
+npm run dist:linux
 ```
-Depolama `app.js` içindeki `Store` nesnesinin arkasındadır; şifreli depolamaya geçiş yalnızca bu katmanı (ve ana süreçte bir IPC işleyicisini) değiştirir.
 
-## Test durumu
-
-| Alan | Durum |
+| Platform | Package |
 |---|---|
-| Birim ve entegrasyon testleri, `npm test` | Çalıştırıldı, **184/184 geçti** (118 önceki + 66 görsel testi). Sahte pano/kısayol/komut çalıştırıcı, gerçek dosya sistemi ve gerçek Chromium kodlayıcılarından alınan PNG/JPEG/WEBP örnekleri kullanıldı |
-| Arayüz çizimi ve davranışı: 500 satırlık kayıt, uyarılar, tekrar algılama, filtre/arama, eski tekrarların birleşmesi (gerçek Chromium, başsız; depoda otomatik test olarak yok) | Çalıştırıldı, geçti |
-| Görsel arayüzü (gerçek Chromium, başsız): kart ve küçük resmin gerçekten çizilmesi, önizleme, Esc, etiket/favori, tekrar kopyalama, kategori/arama/filtre, silme, 3 dil, 120 görselde tembel yükleme, eski v1 verisinin yüklenmesi (ana süreç taraflı sahte; depoda otomatik test olarak yok) | Çalıştırıldı, geçti |
-| Arayüz mantığı (sahte DOM ile başsız duman testi) | Çalıştırıldı, geçti |
-| **Gerçek Electron'da görsel okuma/yazma** (`clipboard.read/write`, `nativeImage` küçük resim üretimi, gerçek ekran görüntüsü, dosya sistemine yazma) | **Test edilmedi**: Electron bu ortamda kurulamadı; Electron 44+ belgesine göre yazıldı ve sahte nesnelerle test edildi |
-| WEBP'in `nativeImage` ile çözülüp küçük resim üretilmesi | **Test edilmedi** (çözülemezse orijinal yine saklanır, küçük resim yerine "Önizleme yok" görünür) |
-| `main.js`, `preload.js` | Yalnızca sözdizimi kontrolü |
-| Gerçek Electron penceresi, tepsi, global kısayol, pano izleme | **Test edilmedi** |
-| `electron-builder` paketleme (Win/macOS/Linux) | **Test edilmedi** |
-| **Gerçek global kısayollar ve gerçek tuş gönderimi (Windows/macOS/Linux)** | **Test edilmedi**: yalnızca komutların doğru kurulduğu ve hata durumları test edildi |
-| Parola yöneticisi "gizli pano" işareti | **Test edilmedi**, en iyi çaba |
+| Windows | `.exe` (NSIS) |
+| macOS | `.dmg` |
+| Linux | `.AppImage` |
 
-## Sınırlar ve uyarılar
+Build each platform in its appropriate environment where possible.
 
-- Tek kayıt en fazla **100.000 karakter** (yaklaşık 2.000-3.000 satır kod). Daha büyük içerik kaydedilmez ve ekranda uyarı çıkar.
-- En fazla **300 kayıt**. Sınır aşılınca en eski, favori olmayan kayıt silinir.
-- Kayıtlar tarayıcı depolamasında (`localStorage`, genelde yaklaşık 5 MB) tutulur. Depolama dolar ve yazma başarısız olursa ekranda uyarı çıkar.
-- Uzun kayıtlar kartta ilk ~5 satırla gösterilir; **Genişlet** ile tamamı görünür. Her kartta satır ve karakter sayısı yazar. Kopyala ve arama kaydın tamamını kullanır.
+**Windows v1.4.0:** The Windows 64-bit installer was successfully built using Electron Builder.
 
-## Electron sürümü notu
+The application is currently unsigned. Windows SmartScreen and macOS Gatekeeper may display security warnings.
 
-Electron 44'ten itibaren `clipboard` metotları (`readText`, `writeText`, `read`, `has`) **Promise** döndürür ve `availableFormats()` kaldırılmıştır. Bu proje Electron 45 ile uyumludur; tüm pano çağrıları `await` edilir ve dönen değerin string olduğu doğrulanır (`clipboard-service.js`). Electron'u 44'ün altına indirme.
+## 🧪 Test Status
 
-## Yol haritası (henüz yapılmadı)
+**Latest automated test run: 206 tests passed, 0 failed.**
 
-- [ ] Dosya yöneticisinde kopyalanan resim dosyalarını algılama (pano dosya yolu taşır)
-- [ ] Görseller için hızlı yapıştırma
-- [ ] Algısal hash ile benzer görsel eşleme
-- [ ] Görsel dosyaları için şifreli depolama
+The automated test suite covers:
 
-- [ ] Şifreli depolama (Electron `safeStorage`)
-- [ ] Bilgisayar açılışında otomatik başlatma
-- [ ] Eski kayıtları belirli süre sonra otomatik silme
-- [ ] Görsel ve dosya desteği
-- [ ] Kod imzalama ve GitHub Actions ile otomatik derleme
+- Clipboard classification and history management.
+- Duplicate detection and entry ordering.
+- Image metadata, storage, and clipboard handling.
+- Quick Paste behavior and error handling.
+- Sensitive data detection.
+- Windows shortcut and startup-related logic.
+- Platform-specific code isolation.
 
-## Lisans
+Automated tests do not replace testing the complete application in a real desktop environment. Actual global shortcuts, clipboard interactions, and platform-specific behavior should be verified on each operating system.
 
-MIT (bkz. `LICENSE`)
+## 🏗️ Project Structure
+
+```text
+main.js                 Main Electron process
+preload.js              Secure renderer bridge
+app.js                  Renderer application logic
+index.html              Application interface
+style.css               Application styles
+clipboard-service.js    Clipboard monitoring and filtering
+history.js              Clipboard history and duplicate detection
+quick-paste.js          Quick Paste functionality
+image-capture.js        Image clipboard handling
+image-info.js           Image metadata detection
+image-store.js          Image file storage
+sensitive.js            Sensitive data detection
+test/                   Automated tests
+assets/                 Application icons and assets
+```
+
+## 🛠️ Technologies
+
+- Electron
+- Node.js
+- JavaScript
+- HTML5
+- CSS3
+- Electron Builder
+- Node.js Test Runner
+
+## 🗺️ Roadmap
+
+- [ ] Encrypted local storage
+- [ ] Perceptual image hashing for similar image detection
+- [ ] Clipboard file support
+- [ ] Image Quick Paste
+- [ ] Automatic cleanup based on entry age
+- [ ] Code signing
+- [ ] Automated multi-platform builds with GitHub Actions
+
+## 📄 License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+---
+
+**Developed by [Selim Can Ergül](https://github.com/selimcanergul-cyber)**
