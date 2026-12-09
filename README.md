@@ -10,7 +10,7 @@ ClipVault is an Electron-based desktop clipboard manager for Windows, macOS, and
 
 ### Windows
 
-[**⬇ Download ClipVault v1.4.0 for Windows (64-bit)**](https://github.com/selimcanergul-cyber/ClipVault/releases/download/v1.4.0/ClipVault-1.4.0-win-x64.exe)
+[⬇ Download ClipVault v1.4.0 for Windows (64-bit)](https://github.com/selimcanergul-cyber/ClipVault/releases/download/v1.4.0/ClipVault-1.4.0-win-x64.exe)
 
 ### macOS
 
